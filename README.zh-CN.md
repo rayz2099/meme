@@ -30,6 +30,11 @@ bun run xhs:export
 # 指定账号 UID，或在 Windows / 离线拷贝场景手动传入 MMKV 路径
 bun run src/cli.ts export xhs --uid <uid> --mmkv-path <path-to-mmkv>
 
+# 生成飞书（Lark）批量导入分包目录（默认 50 张/包，自动将 HEIF/WebP 转为 PNG/GIF）
+bun run src/cli.ts materialize --lark
+# 或在导出时直接附带 --lark（支持 --lark-batch-size <n> 自定义每包上限）
+bun run src/cli.ts export xhs --lark --lark-batch-size 50
+
 # 启动本地 Dashboard 与 L2 去重审核页（默认 http://127.0.0.1:4310）
 bun run dashboard
 
@@ -48,10 +53,13 @@ store/
 └── objects/<sha256前2位>/<sha256>.<ext>      # 原文件 CAS 唯一真源（零画质损耗）
 
 library/
-└── xhs/
-    └── <uid>/
-        ├── favorite_animated/               # 个人收藏动图（硬链接）
-        └── favorite_static/                 # 个人收藏静图（硬链接）
+├── xhs/
+│   └── <uid>/
+│       ├── favorite_animated/               # 个人收藏动图（硬链接）
+│       └── favorite_static/                 # 个人收藏静图（硬链接）
+└── import_lark/                             # 开启 --lark 时生成，用于导入飞书的分包目录
+    ├── batch_01/                            # 默认每包最多 50 张（支持 --lark-batch-size）
+    └── batch_02/
 ```
 
 ## 路线图（Roadmap）

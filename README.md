@@ -30,6 +30,11 @@ bun run xhs:export
 # Filter by specific UID or specify MMKV path manually (Windows / offline copy)
 bun run src/cli.ts export xhs --uid <uid> --mmkv-path <path-to-mmkv>
 
+# Materialize Lark batch-import folders (50 items/batch by default, auto-converts HEIF/WebP to PNG/GIF)
+bun run src/cli.ts materialize --lark
+# Or pass --lark directly during export (override batch limit with --lark-batch-size <n>)
+bun run src/cli.ts export xhs --lark --lark-batch-size 50
+
 # Launch local Dashboard & L2 dedup review UI (http://127.0.0.1:4310)
 bun run dashboard
 
@@ -48,10 +53,13 @@ store/
 └── objects/<sha256[0..2]>/<sha256>.<ext>    # Canonical raw originals (CAS)
 
 library/
-└── xhs/
-    └── <uid>/
-        ├── favorite_animated/               # Hardlinks to animated memes
-        └── favorite_static/                 # Hardlinks to static memes
+├── xhs/
+│   └── <uid>/
+│       ├── favorite_animated/               # Hardlinks to animated memes
+│       └── favorite_static/                 # Hardlinks to static memes
+└── import_lark/                             # Generated with --lark for batch importing into Lark
+    ├── batch_01/                            # Max 50 items per batch by default (--lark-batch-size)
+    └── batch_02/
 ```
 
 ## Roadmap

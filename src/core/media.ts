@@ -64,17 +64,34 @@ async function computeHeifDhash(buf: Buffer): Promise<{ width: number; height: n
 }
 
 /**
+ * 将静态非通用格式（HEIF/AVIF/WebP/BMP）转为 PNG，保留透明通道并避免二次有损压缩。
+ */
+export async function convertToPng(buf: Buffer, ext: string): Promise<Buffer> {
+  if (ext === "heif") {
+    const meta = await sharp(buf, { limitInputPixels: false }).metadata();
+    if (meta.compression === "hevc") {
+      const decoded = await decodeHeic({ buffer: buf });
+      const rawImg = sharp(decoded.data, {
+        raw: { width: decoded.width, height: decoded.height, channels: 4 },
+      });
+      return rawImg.png({ compressionLevel: 9 }).toBuffer();
+    }
+  }
+  return sharp(buf, { limitInputPixels: false }).png({ compressionLevel: 9 }).toBuffer();
+}
+
+/**
+ * 将动图（如 Animated WebP/AVIF）转为 GIF，保证在不支持动图 WebP 的客户端正常播放。
+ */
+export async function convertAnimatedToGif(buf: Buffer): Promise<Buffer> {
+  return sharp(buf, { animated: true, limitInputPixels: false }).gif().toBuffer();
+}
+
+/**
  * 将 HEIF/AVIF 临时转为 PNG 供本地审核页浏览器预览（不改动 CAS 原文件）。
  */
 export async function renderPreviewPng(buf: Buffer, ext: string): Promise<Buffer> {
-  if (ext === "heif") {
-    const decoded = await decodeHeic({ buffer: buf });
-    const rawImg = sharp(decoded.data, {
-      raw: { width: decoded.width, height: decoded.height, channels: 4 },
-    });
-    return rawImg.png().toBuffer();
-  }
-  return sharp(buf).png().toBuffer();
+  return convertToPng(buf, ext);
 }
 
 /**

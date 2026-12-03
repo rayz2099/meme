@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "bun run src/cli.ts",
     "xhs:export": "bun run src/cli.ts export xhs",
+    "materialize:lark": "bun run src/cli.ts materialize --lark",
     "dashboard": "bun run src/cli.ts review",
     "review": "bun run src/cli.ts review",
     "typecheck": "bunx tsc --noEmit"

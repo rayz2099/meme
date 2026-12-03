@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import type { CasStore } from "../core/cas";
 import type { MemeDb } from "../core/db";
 import { pickLargerAsset } from "../core/dedup";
+import { type LarkOptions, materializeLarkBatches } from "../core/lark";
 import { materializeLibrary } from "../core/library";
 import { renderPreviewPng } from "../core/media";
 import { DASHBOARD_HTML } from "./dashboard-html";
@@ -17,7 +18,16 @@ export function startReviewServer(
   storeRoot: string,
   libRoot: string,
   port: number,
+  larkOpts?: LarkOptions,
 ): void {
+  // 合并重复资产后统一刷新源视图与可选的飞书分包视图，保持两处接口行为一致
+  async function refreshViews(): Promise<void> {
+    materializeLibrary(db, cas, storeRoot, libRoot);
+    if (larkOpts?.enabled) {
+      await materializeLarkBatches(db, cas, storeRoot, libRoot, larkOpts.batchSize);
+    }
+  }
+
   const server = Bun.serve({
     hostname: "127.0.0.1",
     port,
@@ -57,10 +67,10 @@ export function startReviewServer(
           db.ignoreDedupCandidate(body.id);
         } else if (body.action === "keep_a") {
           db.mergeAssets(body.id, body.sha256A, body.sha256B);
-          materializeLibrary(db, cas, storeRoot, libRoot);
+          await refreshViews();
         } else if (body.action === "keep_b") {
           db.mergeAssets(body.id, body.sha256B, body.sha256A);
-          materializeLibrary(db, cas, storeRoot, libRoot);
+          await refreshViews();
         }
         return Response.json({ ok: true });
       }
@@ -79,7 +89,7 @@ export function startReviewServer(
           merged++;
         }
         if (merged > 0) {
-          materializeLibrary(db, cas, storeRoot, libRoot);
+          await refreshViews();
         }
         return Response.json({ ok: true, merged });
       }
