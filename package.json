@@ -1,0 +1,22 @@
+{
+  "name": "meme-hub",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run src/cli.ts",
+    "xhs:export": "bun run src/cli.ts export xhs",
+    "dashboard": "bun run src/cli.ts review",
+    "review": "bun run src/cli.ts review",
+    "typecheck": "bunx tsc --noEmit"
+  },
+  "dependencies": {
+    "bplist-parser": "^0.3.2",
+    "heic-decode": "^2.1.0",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.8.2"
+  }
+}

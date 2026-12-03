@@ -1,0 +1,7 @@
+# 本地探查快照、抓包输出与日志，禁止提交到仓库
+.local_probe/
+captures/
+*.log
+node_modules/
+store/
+library/
