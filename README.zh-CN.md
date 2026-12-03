@@ -54,11 +54,27 @@ library/
         └── favorite_static/                 # 个人收藏静图（硬链接）
 ```
 
-## 后续规划
+## 路线图（Roadmap）
 
-- [x] 小红书（`xhs`）收藏自定义表情导出（纯 TS MMKV + bplist00）
-- [x] CAS 存储 + SQLite 索引 + L1/L2 两级去重
-- [x] 本地 Dashboard（按收藏原顺序）与 L2 审核页（优先保留最大）
-- [ ] 按目标平台规范导出转码器（如微信 1MB GIF/PNG 限制）
-- [ ] 微信（`wechat`）适配器
-- [ ] 飞书（`feishu`）适配器
+### Phase 1 · 核心引擎与小红书导出（已完成）
+- [x] 小红书（`xhs`）收藏自定义表情导出（纯 TS 解析 MMKV + `bplist00`，零抓包）
+- [x] 内容寻址存储（`store/objects/`）+ SQLite 索引（`bun:sqlite`）
+- [x] 真实动静图帧数识别（`sharp`）+ 跨平台 WASM HEVC/HEIF 解码（`heic-decode`）
+- [x] 两级去重引擎（L1 平台 ID + SHA-256 幂等；L2 静图/动图 dHash 待审核队列）
+- [x] 硬链接分类视图物化（`library/<platform>/<uid>/<type>/`）
+- [x] 本地 Dashboard（按收藏原顺序排列）与 L2 审核页（自动推荐并保留最大原图）
+
+### Phase 2 · 跨平台完善与目标平台转码
+- [ ] Windows 原生路径自动探测与单二进制分发（`bun build --compile`）
+- [ ] 目标平台导出转码预设（如微信 1MB GIF/PNG 体积与尺寸限制、Animated WebP → GIF 保帧转码）
+- [ ] CLI 批量去重（`meme dedup --auto-largest`）与 CAS 孤立对象清理（`meme gc`）
+
+### Phase 3 · 多平台适配器（微信 / 飞书）
+- [ ] 微信（`wechat`）macOS & Windows 收藏表情导出适配器
+- [ ] 飞书（`feishu`）个人收藏表情导出适配器
+- [ ] 跨平台去重导入助手（将精选 `library/` 子集带去重校验地导入微信 / 飞书 / 小红书）
+
+### Phase 4 · 资产管理与智能检索
+- [ ] Dashboard 支持自定义标签、分组与手动排序
+- [ ] 可选本地 OCR 配文提取：自动辅助区分“同底图不同配文”表情包，并支持按文字全文搜索表情
+

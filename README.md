@@ -56,9 +56,25 @@ library/
 
 ## Roadmap
 
-- [x] Xiaohongshu (`xhs`) favorite custom meme exporter (pure TS MMKV + bplist00)
-- [x] CAS storage + SQLite index + L1/L2 two-level deduplication
-- [x] Local Dashboard (original collection order) & L2 review UI (keep largest)
-- [ ] Export transcoders for target platform limits (e.g., WeChat 1MB GIF/PNG)
-- [ ] WeChat (`wechat`) adapter
-- [ ] Feishu (`feishu`) adapter
+### Phase 1 · Core Engine & Xiaohongshu (Done)
+- [x] Xiaohongshu (`xhs`) favorite custom meme exporter (pure TS MMKV + `bplist00`, zero MITM)
+- [x] Content-Addressable Storage (`store/objects/`) + SQLite index (`bun:sqlite`)
+- [x] Real animation frame detection (`sharp`) + cross-platform WASM HEVC/HEIF decoding (`heic-decode`)
+- [x] Two-level deduplication (L1 exact ID + SHA-256; L2 static & animated dHash review queue)
+- [x] Hardlink classification view (`library/<platform>/<uid>/<type>/`)
+- [x] Local Dashboard (original collection order) & L2 review UI (auto-recommend & keep largest)
+
+### Phase 2 · Cross-Platform & Export Transcoding
+- [ ] Windows native auto-locator & packaging (single executable via `bun build --compile`)
+- [ ] Target-platform export profiles (e.g., WeChat 1MB GIF/PNG size & dimension constraints, animated WebP → GIF without dropping frames)
+- [ ] CLI batch dedup command (`meme dedup --auto-largest`) & orphan CAS garbage collection (`meme gc`)
+
+### Phase 3 · Multi-Platform Adapters (WeChat & Feishu)
+- [ ] WeChat (`wechat`) macOS & Windows favorite sticker export adapter
+- [ ] Feishu / Lark (`feishu`) favorite sticker export adapter
+- [ ] Cross-platform bidirectional sync & import helper (import curated `library/` subsets into WeChat / Feishu / Xiaohongshu with dedup guard)
+
+### Phase 4 · Organization & Smart Search
+- [ ] Custom tags, collections, and manual ordering in Dashboard
+- [ ] Optional local OCR caption extraction to distinguish "same template, different text" memes automatically and enable full-text search
+
